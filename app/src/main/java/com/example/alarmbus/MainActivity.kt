@@ -260,9 +260,13 @@ class MainActivity : ComponentActivity() {
                 }
                 "com.example.alarmbus.ACTION_ALARM_STOPPED", "com.example.alarmbus.ACTION_STOP_ALARM", "PARAR_ALARME" -> {
                     ItineraryManager.setActiveItineraryId(this@MainActivity, null)
+                    destinoLatitude = 0.0
+                    destinoLongitude = 0.0
+                    enderecoPesquisado = ""
                     alertaAtivo = false
                     distanciaRestante = null
-                    mensagem = "Alerta desativado"
+                    mensagem = "Alerta desativado - Selecione um novo destino"
+                    salvarConfiguracoes()
                 }
             }
         }
@@ -1636,15 +1640,16 @@ class MainActivity : ComponentActivity() {
             // Limpa o trajeto ativo do mapa para não ficar fixo
             ItineraryManager.setActiveItineraryId(this, null)
 
+            destinoLatitude = 0.0
+            destinoLongitude = 0.0
+            enderecoPesquisado = ""
             alertaAtivo = false
-            mensagem = "Monitoramento desativado"
+            mensagem = "Alerta desativado - Selecione um novo destino"
             distanciaRestante = null
             salvarConfiguracoes()
 
-            val serviceIntent = Intent(this, LocationForegroundService::class.java).apply {
-                putExtra("active", false)
-            }
-            ContextCompat.startForegroundService(this, serviceIntent)
+            val serviceIntent = Intent(this, LocationForegroundService::class.java)
+            stopService(serviceIntent)
         } catch (e: Exception) {
             Log.e("MainActivity", "Error stopping location updates", e)
         }

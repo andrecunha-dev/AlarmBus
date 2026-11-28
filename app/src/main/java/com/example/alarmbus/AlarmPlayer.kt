@@ -185,21 +185,21 @@ object AlarmPlayer {
     fun stopAlarm(context: Context) {
         ringing = false
 
-        // Marca o alarme como inativo para impedir re-disparo do GPS em loop
-        AlarmPreferences.setAlarmActive(context, false)
+        // Zera o destino e desativa o alarme nas preferências salvas
+        AlarmPreferences.saveAlarmConfig(
+            context = context,
+            lat = 0.0,
+            lng = 0.0,
+            address = "",
+            dist = AlarmPreferences.getAlertDist(context),
+            vibration = AlarmPreferences.isVibrationActive(context),
+            volLevel = AlarmPreferences.getVolumeLevel(context),
+            toneUri = AlarmPreferences.getToneUri(context),
+            active = false
+        )
 
         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-
-        // Envia broadcast de desativação do alarme
-        try {
-            val stopIntent = Intent("com.example.alarmbus.ACTION_STOP_ALARM").apply {
-                setPackage(context.packageName)
-            }
-            context.sendBroadcast(stopIntent)
-        } catch (e: Exception) {
-            Log.e("AlarmPlayer", "Erro ao enviar broadcast stop", e)
-        }
 
         // 1. Cancela imediatamente todas as notificações de alarme e rastreamento da barra do Android
         try {
@@ -207,6 +207,14 @@ object AlarmPlayer {
             notificationManager.cancelAll()
         } catch (e: Exception) {
             Log.e("AlarmPlayer", "Erro ao cancelar notificação", e)
+        }
+
+        // 2. Para o serviço de monitoramento em segundo plano para limpar a memória
+        try {
+            val serviceIntent = Intent(context, LocationForegroundService::class.java)
+            context.stopService(serviceIntent)
+        } catch (e: Exception) {
+            Log.e("AlarmPlayer", "Erro ao parar location service", e)
         }
 
         // 3. Para a mídia
@@ -255,11 +263,14 @@ object AlarmPlayer {
             Log.e("AlarmPlayer", "Erro ao parar overlay service", e)
         }
 
-        // 8. Atualiza preferências e envia Broadcast para fechar a tela (AlarmActivity) e desativar a interface
-        AlarmPreferences.setAlarmActive(context, false)
-
-        val updateIntent = Intent("com.example.alarmbus.ACTION_ALARM_STOPPED")
-        updateIntent.setPackage(context.packageName)
-        context.sendBroadcast(updateIntent)
+        // 8. Envia o Broadcast com instrução de ZERAR TUDO na MainActivity
+        try {
+            val updateIntent = Intent("com.example.alarmbus.ACTION_ALARM_STOPPED").apply {
+                setPackage(context.packageName)
+            }
+            context.sendBroadcast(updateIntent)
+        } catch (e: Exception) {
+            Log.e("AlarmPlayer", "Erro ao enviar broadcast stop", e)
+        }
     }
 }
