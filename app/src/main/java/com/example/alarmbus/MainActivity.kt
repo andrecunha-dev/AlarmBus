@@ -258,7 +258,7 @@ class MainActivity : ComponentActivity() {
                         distanciaRestante = dist.toFloat()
                     }
                 }
-                "com.example.alarmbus.ACTION_ALARM_STOPPED" -> {
+                "com.example.alarmbus.ACTION_ALARM_STOPPED", "com.example.alarmbus.ACTION_STOP_ALARM", "PARAR_ALARME" -> {
                     ItineraryManager.setActiveItineraryId(this@MainActivity, null)
                     alertaAtivo = false
                     distanciaRestante = null
@@ -282,6 +282,8 @@ class MainActivity : ComponentActivity() {
         val filter = IntentFilter().apply {
             addAction("LOCATION_UPDATE")
             addAction("com.example.alarmbus.ACTION_ALARM_STOPPED")
+            addAction("com.example.alarmbus.ACTION_STOP_ALARM")
+            addAction("PARAR_ALARME")
         }
 
         try {
@@ -1431,7 +1433,10 @@ class MainActivity : ComponentActivity() {
                                 requestPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
                                 return@Button
                             }
-                            showRecordPromptDialog = true
+                            alertaAtivo = true
+                            salvarConfiguracoes()
+                            iniciarMonitoramento()
+                            Toast.makeText(context, "🟢 Alerta de destino ativado!", Toast.LENGTH_SHORT).show()
                         } else {
                             alertaAtivo = false
                             salvarConfiguracoes()
