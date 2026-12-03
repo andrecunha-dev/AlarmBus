@@ -35,6 +35,8 @@ object AlarmPreferences {
         val editor = prefs.edit()
         editor.putLong(KEY_DEST_LAT, java.lang.Double.doubleToRawLongBits(lat))
         editor.putLong(KEY_DEST_LNG, java.lang.Double.doubleToRawLongBits(lng))
+        editor.putFloat("dest_lat", lat.toFloat())
+        editor.putFloat("dest_lng", lng.toFloat())
         editor.putString(KEY_DEST_ADDRESS, address)
         editor.putInt(KEY_ALERT_DIST, dist)
         editor.putBoolean(KEY_VIBRATION, vibration)
@@ -57,22 +59,24 @@ object AlarmPreferences {
 
     fun getDestLat(context: Context): Double {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val longVal = prefs.getLong(KEY_DEST_LAT, 0L)
-        return if (longVal != 0L) {
-            java.lang.Double.longBitsToDouble(longVal)
-        } else {
-            prefs.getFloat("dest_lat", 0f).toDouble()
+        if (prefs.contains(KEY_DEST_LAT)) {
+            val longVal = prefs.getLong(KEY_DEST_LAT, Long.MIN_VALUE)
+            if (longVal != Long.MIN_VALUE) {
+                return java.lang.Double.longBitsToDouble(longVal)
+            }
         }
+        return prefs.getFloat("dest_lat", 0f).toDouble()
     }
 
     fun getDestLng(context: Context): Double {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val longVal = prefs.getLong(KEY_DEST_LNG, 0L)
-        return if (longVal != 0L) {
-            java.lang.Double.longBitsToDouble(longVal)
-        } else {
-            prefs.getFloat("dest_lng", 0f).toDouble()
+        if (prefs.contains(KEY_DEST_LNG)) {
+            val longVal = prefs.getLong(KEY_DEST_LNG, Long.MIN_VALUE)
+            if (longVal != Long.MIN_VALUE) {
+                return java.lang.Double.longBitsToDouble(longVal)
+            }
         }
+        return prefs.getFloat("dest_lng", 0f).toDouble()
     }
 
     fun getDestAddress(context: Context): String =
@@ -96,7 +100,7 @@ object AlarmPreferences {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val jsonArray = org.json.JSONArray()
         list.distinct().take(10).forEach { jsonArray.put(it) }
-        prefs.edit().putString(KEY_HISTORICO, jsonArray.toString()).apply()
+        prefs.edit().putString(KEY_HISTORICO, jsonArray.toString()).commit()
     }
 
     fun getHistorico(context: Context): List<String> {
@@ -117,7 +121,7 @@ object AlarmPreferences {
                     saveHistorico(context, list)
                 }
             } catch (ex: Exception) {
-                prefs.edit().remove(KEY_HISTORICO).apply()
+                prefs.edit().remove(KEY_HISTORICO).commit()
             }
         } catch (e: Exception) {
             e.printStackTrace()

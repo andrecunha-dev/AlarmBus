@@ -1,8 +1,8 @@
 {
   "price": 7.90,
   "days": 30,
-  "latestVersionCode": 70,
-  "latestVersionName": "14.0",
+  "latestVersionCode": 71,
+  "latestVersionName": "15.0",
   "apkDownloadUrl": "https://raw.githubusercontent.com/andrecunha-dev/AlarmBus/main/AlarmBus.apk",
-  "updateNotes": "Reset completo de estado e limpeza total do aplicativo ao desativar o alarme para novo destino."
+  "updateNotes": "Sincronização perfeita de coordenadas 64-bit e disparo imediato do alarme em novos destinos."
 }
