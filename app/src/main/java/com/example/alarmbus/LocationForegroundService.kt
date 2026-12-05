@@ -84,9 +84,8 @@ class LocationForegroundService : Service() {
             val destLat = intent.getDoubleExtra("destLat", 0.0)
             val destLng = intent.getDoubleExtra("destLng", 0.0)
             val alertDist = intent.getIntExtra("alertDist", 0)
-            val active = intent.getBooleanExtra("active", false)
 
-            if (!active) {
+            if (intent.hasExtra("active") && !intent.getBooleanExtra("active", true)) {
                 if (::locationCallback.isInitialized) {
                     try {
                         fusedLocationClient.removeLocationUpdates(locationCallback)
@@ -102,7 +101,8 @@ class LocationForegroundService : Service() {
                     @Suppress("DEPRECATION")
                     stopForeground(true)
                 }
-                return START_STICKY
+                stopSelf()
+                return START_NOT_STICKY
             }
 
             if (destLat != 0.0 && destLng != 0.0) {
@@ -118,6 +118,30 @@ class LocationForegroundService : Service() {
                     active = true
                 )
             }
+        }
+
+        val active = AlarmPreferences.isAlarmActive(this)
+        val destLat = AlarmPreferences.getDestLat(this)
+        val destLng = AlarmPreferences.getDestLng(this)
+
+        if (!active || destLat == 0.0 || destLng == 0.0) {
+            if (::locationCallback.isInitialized) {
+                try {
+                    fusedLocationClient.removeLocationUpdates(locationCallback)
+                } catch (e: Exception) {
+                }
+            }
+            if (::notificationManager.isInitialized) {
+                notificationManager.cancel(NOTIFICATION_ID)
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                stopForeground(STOP_FOREGROUND_REMOVE)
+            } else {
+                @Suppress("DEPRECATION")
+                stopForeground(true)
+            }
+            stopSelf()
+            return START_NOT_STICKY
         }
 
         val notification = createTrackingNotification("Monitorando sua localização...")
