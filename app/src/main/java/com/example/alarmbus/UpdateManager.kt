@@ -12,8 +12,8 @@ import java.net.URL
 
 object UpdateManager {
 
-    const val CURRENT_VERSION_CODE = 72
-    const val CURRENT_VERSION_NAME = "15.1"
+    const val CURRENT_VERSION_CODE = 73
+    const val CURRENT_VERSION_NAME = "15.2"
 
     data class UpdateInfo(
         val isUpdateAvailable: Boolean,

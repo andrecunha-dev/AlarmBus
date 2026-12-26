@@ -32,6 +32,10 @@ object AlarmPlayer {
 
     fun isRinging(): Boolean = ringing
 
+    fun forceResetRingingState() {
+        ringing = false
+    }
+
     private fun isBluetoothConnected(audioManager: AudioManager): Boolean {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val devices = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)

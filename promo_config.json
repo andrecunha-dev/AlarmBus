@@ -1,8 +1,8 @@
 {
   "price": 7.90,
   "days": 30,
-  "latestVersionCode": 72,
-  "latestVersionName": "15.1",
+  "latestVersionCode": 73,
+  "latestVersionName": "15.2",
   "apkDownloadUrl": "https://raw.githubusercontent.com/andrecunha-dev/AlarmBus/main/AlarmBus.apk",
-  "updateNotes": "Leitura persistente de preferências de alarme ativo em onStartCommand para evitar desativação espontânea."
+  "updateNotes": "Disparo garantido do alarme de proximidade ao entrar no raio e reset forçado de estado ativo de som."
 }

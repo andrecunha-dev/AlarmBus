@@ -11,8 +11,8 @@ android {
         applicationId = "com.example.alarmbus"
         minSdk = 26
         targetSdk = 34
-        versionCode = 72
-        versionName = "15.1"
+        versionCode = 73
+        versionName = "15.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

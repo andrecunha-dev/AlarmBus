@@ -328,15 +328,9 @@ class LocationForegroundService : Service() {
         }
         sendBroadcast(updateIntent)
 
-        if (AlarmPlayer.isRinging()) {
-            showAlarmTriggeredNotification(realDistance.toInt())
-        } else {
-            val status = "Destino a ${realDistance.toInt()} m"
-            val notification = createTrackingNotification(status)
-            notificationManager.notify(NOTIFICATION_ID, notification)
-
-            // Dispara o alarme exatamente quando a distância do GPS entrar no raio configurado (ex: <= 300m)
-            if (realDistance <= alertDist && AlarmPreferences.isAlarmActive(this)) {
+        // Dispara o alarme exatamente quando a distância do GPS entrar no raio configurado (ex: <= 300m)
+        if (realDistance <= alertDist && AlarmPreferences.isAlarmActive(this)) {
+            if (!AlarmPlayer.isRinging()) {
                 val toneUri = AlarmPreferences.getToneUri(this)
                 val vibrate = AlarmPreferences.isVibrationActive(this)
                 val volLevel = AlarmPreferences.getVolumeLevel(this)
@@ -347,8 +341,12 @@ class LocationForegroundService : Service() {
                     vibrate = vibrate,
                     volumeLevelPercent = volLevel
                 )
-                showAlarmTriggeredNotification(realDistance.toInt())
             }
+            showAlarmTriggeredNotification(realDistance.toInt())
+        } else {
+            val status = "Destino a ${realDistance.toInt()} m"
+            val notification = createTrackingNotification(status)
+            notificationManager.notify(NOTIFICATION_ID, notification)
         }
     }
 
